@@ -23,7 +23,7 @@ Abra o site no navegador:
 
 ## Atualizar
 
-Depois de mudar qualquer arquivo, aumente a versão em `sw.js` (`rosarium-v3` → `v4`) para o app instalado baixar a atualização.
+Depois de mudar qualquer arquivo, aumente a versão em `sw.js` (`rosarium-v4` → `v5`) para o app instalado baixar a atualização.
 
 ## Estrutura
 

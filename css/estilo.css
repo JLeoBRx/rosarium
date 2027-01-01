@@ -372,3 +372,15 @@ main {
 .todas summary { cursor: pointer; }
 .todas ol { margin: .6rem 0 0; padding-left: 1.4rem; line-height: 1.5; }
 .todas li { margin-bottom: .45rem; }
+
+/* Intenção e "Para meditar": recolhíveis (abertos por padrão) */
+.intencao-d { margin: .3rem 0 1rem; }
+.intencao-d > summary, .reflexao > summary { list-style: none; cursor: pointer; }
+.intencao-d > summary::-webkit-details-marker, .reflexao > summary::-webkit-details-marker { display: none; }
+.intencao-d > summary { font-size: .75em; letter-spacing: .12em; text-transform: uppercase; color: var(--latim); margin-bottom: .5rem; }
+.intencao-d > summary::before, .reflexao > summary > span:first-child::before { content: "▸"; display: inline-block; margin-right: .5rem; transition: transform .15s; }
+.intencao-d[open] > summary::before, .reflexao[open] > summary > span:first-child::before { transform: rotate(90deg); }
+.intencao-d .intencao { margin-top: 0; }
+.reflexao:not([open]) { padding-top: .8rem; padding-bottom: .8rem; }
+.reflexao:not([open]) .reflexao-rot { margin-bottom: 0; }
+.intencao-d > summary, .reflexao > summary, .mostra > summary, .todas > summary { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }

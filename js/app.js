@@ -5,7 +5,7 @@
   const abas = document.getElementById("conjuntos");
   const modal = document.getElementById("modal");
   const CHAVE = "rosarium:estado";
-  const VERSAO_SITE = "3";
+  const VERSAO_SITE = "4";
 
   /* ---------- utilidades ---------- */
   function esc(t) {
@@ -149,28 +149,27 @@
   }
   function reflexaoHTML(id, med) {
     const n = sorteia(id, med.pontos.length);
-    return `<div class="reflexao" data-m="${id}">
-      <p class="reflexao-rot">Para meditar <span class="reflexao-n">${n + 1}/${med.pontos.length}</span></p>
+    return `<details class="reflexao" data-m="${id}" open>
+      <summary class="reflexao-rot"><span>Para meditar</span><span class="reflexao-n">${n + 1}/${med.pontos.length}</span></summary>
       <p class="pergunta" aria-live="polite">${esc(med.pontos[n])}</p>
       <button type="button" class="outra">Outra pergunta ↻</button>
       <details class="todas"><summary>Ver as ${med.pontos.length} perguntas</summary>
         <ol>${med.pontos.map(t => `<li>${esc(t)}</li>`).join("")}</ol>
       </details>
-    </div>`;
+    </details>`;
   }
 
   /* ---------- montagem da página ---------- */
-  function contador(k, rotulo, textoProximo, idProximo) {
+  function contador(k, rotulo) {
     const alvo = alvoDe(k);
     const contas = Array.from({ length: alvo }, (_, j) =>
       `<button type="button" class="conta-n" data-n="${j + 1}" aria-label="Marcar ${j + 1}">${j + 1}</button>`).join("");
-    return `<div class="contador" data-k="${k}" data-alvo="${alvo}" data-prox="${idProximo}">
+    return `<div class="contador" data-k="${k}" data-alvo="${alvo}">
       <div class="contas">${contas}</div>
       <div class="ctl">
         <button type="button" class="desfaz" aria-label="Desfazer a última">−</button>
         <button type="button" class="conta"><span class="n">0</span><span class="de">de ${alvo}</span><span class="rot">${rotulo}</span></button>
       </div>
-      <button type="button" class="proximo" hidden>${textoProximo}</button>
     </div>`;
   }
 
@@ -182,12 +181,12 @@
       ${oracao("pai-nosso")}
       ${oracao("ave-maria", "3x")}
       <p class="nota">Pela fé, pela esperança e pela caridade.</p>
-      ${contador("inicio", "Ave Maria", "Ir ao 1º mistério ›", blocos()[0].id)}
+      ${contador("inicio", "Ave Maria")}
       ${oracao("gloria")}
     </section>`;
   }
 
-  function misterioHTML(b, ultimo, proximoId) {
+  function misterioHTML(b) {
     const { c, m, i } = b;
     const med = (typeof MEDITACOES !== "undefined" && MEDITACOES[c.id]) ? MEDITACOES[c.id][i] : null;
     return `<article class="misterio" id="${b.id}">
@@ -197,11 +196,11 @@
         <img src="${m.imagem}" alt="${esc(m.obra)}, ${esc(m.artista)}" decoding="async" loading="lazy">
         <figcaption><b>${esc(m.obra)}</b> · ${esc(m.artista)}, ${esc(m.data)}</figcaption>
       </figure>
-      ${med ? `<p class="intencao">${esc(med.intencao)}</p>` : ""}
+      ${med ? `<details class="intencao-d" open><summary>Intenção</summary><p class="intencao">${esc(med.intencao)}</p></details>` : ""}
       ${oracao("pai-nosso")}
       ${oracao("ave-maria", "10x")}
       ${med ? reflexaoHTML(b.id, med) : ""}
-      ${contador(c.id + ":" + i, "Ave Maria", ultimo ? "Ir à Salve Rainha ›" : "Próximo mistério ›", proximoId)}
+      ${contador(c.id + ":" + i, "Ave Maria")}
       ${oracao("gloria")}
       ${oracao("o-meu-jesus")}
     </article>`;
@@ -219,11 +218,11 @@
     REG.length = 0;
     const lista = blocos();
     let html = inicioHTML();
-    lista.forEach((b, n) => {
+    lista.forEach(b => {
       if (estado.conjunto === "completo" && b.i === 0)
         html += `<h2 class="grupo">Mistérios ${esc(b.c.nome)}<span lang="la">${esc(b.c.latim || "")}</span></h2>`;
-      const ultimo = n === lista.length - 1;
-      html += misterioHTML(b, ultimo, ultimo ? "fim" : lista[n + 1].id);
+      
+      html += misterioHTML(b);
     });
     conteudo.innerHTML = html + fimHTML();
     conteudo.querySelectorAll(".contador").forEach(atualiza);
@@ -236,7 +235,6 @@
     box.querySelectorAll(".conta-n").forEach((b, j) => b.classList.toggle("cheia", j < n));
     box.querySelector(".n").textContent = n;
     box.classList.toggle("completo", n >= alvo);
-    box.querySelector(".proximo").hidden = n < alvo;
     box.querySelector(".conta").setAttribute("aria-label", `Ave Maria: ${n} de ${alvo}. Toque para marcar a próxima.`);
   }
   function atualizaFim() {
@@ -275,11 +273,7 @@
     const k = box.dataset.k, alvo = +box.dataset.alvo;
     let n = valor(k);
     const bola = e.target.closest(".conta-n");
-    if (e.target.closest(".proximo")) {
-      const destino = document.getElementById(box.dataset.prox);
-      if (destino) destino.scrollIntoView({ behavior: "smooth", block: "start" });
-      return;
-    } else if (e.target.closest(".conta")) {
+    if (e.target.closest(".conta")) {
       if (n >= alvo) return;
       n++; vibra();
     } else if (e.target.closest(".desfaz")) {
