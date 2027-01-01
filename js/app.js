@@ -5,7 +5,7 @@
   const abas = document.getElementById("conjuntos");
   const modal = document.getElementById("modal");
   const CHAVE = "rosarium:estado";
-  const VERSAO_SITE = "2";
+  const VERSAO_SITE = "3";
 
   /* ---------- utilidades ---------- */
   function esc(t) {
@@ -130,6 +130,35 @@
     return { id: "fim", texto: "Salve Rainha (encerramento)" };
   }
 
+  /* ---------- perguntas de reflexão: sorteio sem repetir até passar pelas 10 ---------- */
+  const SACOLA = {};   // id do mistério -> índices ainda não sorteados
+  const ULTIMA = {};   // id do mistério -> última pergunta mostrada
+  function sorteia(id, total) {
+    let s = SACOLA[id];
+    if (!s || !s.length) {
+      s = Array.from({ length: total }, (_, i) => i);
+      for (let i = s.length - 1; i > 0; i--) {            // embaralha
+        const j = Math.floor(Math.random() * (i + 1));
+        [s[i], s[j]] = [s[j], s[i]];
+      }
+      if (s.length > 1 && s[s.length - 1] === ULTIMA[id]) s.unshift(s.pop());   // não repete a última
+      SACOLA[id] = s;
+    }
+    ULTIMA[id] = s.pop();
+    return ULTIMA[id];
+  }
+  function reflexaoHTML(id, med) {
+    const n = sorteia(id, med.pontos.length);
+    return `<div class="reflexao" data-m="${id}">
+      <p class="reflexao-rot">Para meditar <span class="reflexao-n">${n + 1}/${med.pontos.length}</span></p>
+      <p class="pergunta" aria-live="polite">${esc(med.pontos[n])}</p>
+      <button type="button" class="outra">Outra pergunta ↻</button>
+      <details class="todas"><summary>Ver as ${med.pontos.length} perguntas</summary>
+        <ol>${med.pontos.map(t => `<li>${esc(t)}</li>`).join("")}</ol>
+      </details>
+    </div>`;
+  }
+
   /* ---------- montagem da página ---------- */
   function contador(k, rotulo, textoProximo, idProximo) {
     const alvo = alvoDe(k);
@@ -160,6 +189,7 @@
 
   function misterioHTML(b, ultimo, proximoId) {
     const { c, m, i } = b;
+    const med = (typeof MEDITACOES !== "undefined" && MEDITACOES[c.id]) ? MEDITACOES[c.id][i] : null;
     return `<article class="misterio" id="${b.id}">
       <h2 class="secao ordem">${esc(m.ordem)}</h2>
       <p class="titulo">${esc(m.titulo)}</p>
@@ -167,8 +197,10 @@
         <img src="${m.imagem}" alt="${esc(m.obra)}, ${esc(m.artista)}" decoding="async" loading="lazy">
         <figcaption><b>${esc(m.obra)}</b> · ${esc(m.artista)}, ${esc(m.data)}</figcaption>
       </figure>
+      ${med ? `<p class="intencao">${esc(med.intencao)}</p>` : ""}
       ${oracao("pai-nosso")}
       ${oracao("ave-maria", "10x")}
+      ${med ? reflexaoHTML(b.id, med) : ""}
       ${contador(c.id + ":" + i, "Ave Maria", ultimo ? "Ir à Salve Rainha ›" : "Próximo mistério ›", proximoId)}
       ${oracao("gloria")}
       ${oracao("o-meu-jesus")}
@@ -227,6 +259,17 @@
   /* ---------- toques no contador ---------- */
   function vibra() { try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} }
   conteudo.addEventListener("click", e => {
+    const outra = e.target.closest(".outra");
+    if (outra) {
+      const card = outra.closest(".reflexao");
+      const b = blocos().find(x => x.id === card.dataset.m);
+      const med = b && MEDITACOES[b.c.id][b.i];
+      if (!med) return;
+      const n = sorteia(b.id, med.pontos.length);
+      card.querySelector(".pergunta").textContent = med.pontos[n];
+      card.querySelector(".reflexao-n").textContent = `${n + 1}/${med.pontos.length}`;
+      return;
+    }
     const box = e.target.closest(".contador");
     if (!box) return;
     const k = box.dataset.k, alvo = +box.dataset.alvo;

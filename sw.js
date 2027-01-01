@@ -1,12 +1,13 @@
 // Ao mudar qualquer arquivo do site, aumente a versão abaixo
 // para que o aplicativo instalado baixe a atualização.
-const VERSAO = "rosarium-v2";
+const VERSAO = "rosarium-v3";
 
 const ARQUIVOS = [
   "./",
   "./index.html",
   "./css/estilo.css",
   "./js/dados.js",
+  "./js/meditacoes.js",
   "./js/pronuncia.js",
   "./js/app.js",
   "./manifest.webmanifest",
