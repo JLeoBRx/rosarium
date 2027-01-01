@@ -5,7 +5,7 @@
   const abas = document.getElementById("conjuntos");
   const modal = document.getElementById("modal");
   const CHAVE = "rosarium:estado";
-  const VERSAO_SITE = "1";
+  const VERSAO_SITE = "2";
 
   /* ---------- utilidades ---------- */
   function esc(t) {
@@ -73,13 +73,13 @@
   function vazio(conjunto) {
     const c = {};
     CONJUNTOS.forEach(x => { c[x.id] = [0, 0, 0, 0, 0]; });
-    return { conjunto: conjunto || sugeridoHoje(), inicio: 0, c };
+    return { conjunto: conjunto || "completo", inicio: 0, c };
   }
   const limita = (n, max) => Math.max(0, Math.min(max, Number.isFinite(+n) ? Math.floor(+n) : 0));
   function carrega() {
     try {
       const s = JSON.parse(localStorage.getItem(CHAVE));
-      if (s && CONJ[s.conjunto] && s.c) {
+      if (s && (CONJ[s.conjunto] || s.conjunto === "completo") && s.c) {
         const e = vazio(s.conjunto);
         e.inicio = limita(s.inicio, 3);
         CONJUNTOS.forEach(x => {
@@ -100,19 +100,32 @@
   }
 
   const alvoDe = k => (k === "inicio" ? 3 : 10);
-  function valor(k) { return k === "inicio" ? estado.inicio : estado.c[estado.conjunto][+k]; }
+  function valor(k) {
+    if (k === "inicio") return estado.inicio;
+    const [g, i] = k.split(":");
+    return estado.c[g][+i];
+  }
   function grava(k, n) {
-    if (k === "inicio") estado.inicio = n; else estado.c[estado.conjunto][+k] = n;
+    if (k === "inicio") estado.inicio = n;
+    else { const [g, i] = k.split(":"); estado.c[g][+i] = n; }
     salva();
   }
 
+  // lista dos mistérios mostrados: só um grupo (terço) ou os quatro (Rosário completo)
+  function blocos() {
+    const grupos = estado.conjunto === "completo" ? CONJUNTOS : [CONJ[estado.conjunto]];
+    const out = [];
+    grupos.forEach(c => c.misterios.forEach((m, i) => out.push({ c, m, i, id: `m-${c.id}-${i}` })));
+    return out;
+  }
+  const nomeDoModo = () => (estado.conjunto === "completo" ? "no Rosário completo" : "nos Mistérios " + CONJ[estado.conjunto].nome);
+
   // onde a pessoa parou (primeira Ave Maria ainda incompleta)
   function posicao() {
-    const c = CONJ[estado.conjunto];
     if (estado.inicio < 3) return { id: "inicio", texto: `Início, Ave Maria ${estado.inicio}/3` };
-    for (let i = 0; i < 5; i++) {
-      const n = estado.c[estado.conjunto][i];
-      if (n < 10) return { id: "m-" + i, texto: `${c.misterios[i].ordem}, Ave Maria ${n}/10` };
+    for (const b of blocos()) {
+      const n = estado.c[b.c.id][b.i];
+      if (n < 10) return { id: b.id, texto: `${b.m.ordem}, Ave Maria ${n}/10` };
     }
     return { id: "fim", texto: "Salve Rainha (encerramento)" };
   }
@@ -140,23 +153,23 @@
       ${oracao("pai-nosso")}
       ${oracao("ave-maria", "3x")}
       <p class="nota">Pela fé, pela esperança e pela caridade.</p>
-      ${contador("inicio", "Ave Maria", "Ir ao 1º mistério ›", "m-0")}
+      ${contador("inicio", "Ave Maria", "Ir ao 1º mistério ›", blocos()[0].id)}
       ${oracao("gloria")}
     </section>`;
   }
 
-  function misterioHTML(m, i) {
-    const ultimo = i === 4;
-    return `<article class="misterio" id="m-${i}">
+  function misterioHTML(b, ultimo, proximoId) {
+    const { c, m, i } = b;
+    return `<article class="misterio" id="${b.id}">
       <h2 class="secao ordem">${esc(m.ordem)}</h2>
       <p class="titulo">${esc(m.titulo)}</p>
       <figure class="arte">
-        <img src="${m.imagem}" alt="${esc(m.obra)}, ${esc(m.artista)}" decoding="async"${i === 0 ? "" : ' loading="lazy"'}>
+        <img src="${m.imagem}" alt="${esc(m.obra)}, ${esc(m.artista)}" decoding="async" loading="lazy">
         <figcaption><b>${esc(m.obra)}</b> · ${esc(m.artista)}, ${esc(m.data)}</figcaption>
       </figure>
       ${oracao("pai-nosso")}
       ${oracao("ave-maria", "10x")}
-      ${contador(String(i), "Ave Maria", ultimo ? "Ir à Salve Rainha ›" : "Próximo mistério ›", ultimo ? "fim" : "m-" + (i + 1))}
+      ${contador(c.id + ":" + i, "Ave Maria", ultimo ? "Ir à Salve Rainha ›" : "Próximo mistério ›", proximoId)}
       ${oracao("gloria")}
       ${oracao("o-meu-jesus")}
     </article>`;
@@ -166,17 +179,24 @@
     return `<section class="bloco misterio" id="fim">
       <h2 class="secao">Encerramento<span lang="la">Conclusio</span></h2>
       ${oracao("salve-rainha")}
-      <p class="concluido" id="concluido" hidden>Você concluiu as cinco dezenas deste Rosário.</p>
+      <p class="concluido" id="concluido" hidden>Você concluiu as dezenas deste Rosário.</p>
     </section>`;
   }
 
   function render() {
     REG.length = 0;
-    const c = CONJ[estado.conjunto];
-    conteudo.innerHTML = inicioHTML() + c.misterios.map(misterioHTML).join("") + fimHTML();
+    const lista = blocos();
+    let html = inicioHTML();
+    lista.forEach((b, n) => {
+      if (estado.conjunto === "completo" && b.i === 0)
+        html += `<h2 class="grupo">Mistérios ${esc(b.c.nome)}<span lang="la">${esc(b.c.latim || "")}</span></h2>`;
+      const ultimo = n === lista.length - 1;
+      html += misterioHTML(b, ultimo, ultimo ? "fim" : lista[n + 1].id);
+    });
+    conteudo.innerHTML = html + fimHTML();
     conteudo.querySelectorAll(".contador").forEach(atualiza);
     atualizaFim();
-    abas.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.id === estado.conjunto));
+    abas.querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", x.dataset.id === estado.conjunto));
   }
 
   function atualiza(box) {
@@ -189,11 +209,11 @@
   }
   function atualizaFim() {
     const fim = document.getElementById("concluido");
-    if (fim) fim.hidden = !(estado.inicio >= 3 && estado.c[estado.conjunto].every(n => n >= 10));
+    if (fim) fim.hidden = !(estado.inicio >= 3 && blocos().every(b => estado.c[b.c.id][b.i] >= 10));
   }
 
   /* ---------- abas dos mistérios ---------- */
-  abas.innerHTML = CONJUNTOS.map(c =>
+  abas.innerHTML = `<button type="button" role="tab" data-id="completo" aria-selected="false">Completo</button>` + CONJUNTOS.map(c =>
     `<button type="button" role="tab" data-id="${c.id}" aria-selected="false">${c.nome}${c.id === sugeridoHoje() ? '<i class="hoje" title="Sugerido para hoje"></i>' : ""}</button>`).join("");
   abas.addEventListener("click", e => {
     const b = e.target.closest("button");
@@ -268,7 +288,7 @@
     if (!temProgresso()) return;
     const p = posicao();
     pergunta("Continuar o Rosário?",
-      `Você parou nos Mistérios ${CONJ[estado.conjunto].nome}: ${p.texto}.`, [
+      `Você parou ${nomeDoModo()}: ${p.texto}.`, [
         { rotulo: "Reiniciar", acao: () => reinicia(false) },
         { rotulo: "Continuar", primario: true, acao: () => {
             const alvo = document.getElementById(p.id);

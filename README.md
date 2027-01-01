@@ -7,7 +7,7 @@ Santo Rosário instalável como aplicativo (PWA), com acesso offline.
 - **Contador** de Ave Marias (1 a 3 no início, 1 a 10 em cada dezena), para rezar sem o terço nas mãos.
 - Uma **pintura** para cada mistério, mostrada inteira na tela.
 - O ponto em que você parou fica guardado no aparelho. Ao reabrir, o app pergunta se quer **continuar** ou **reiniciar**.
-- Os quatro grupos de mistérios ficam nas abas do topo; o app sugere o do dia (segunda e sábado: gozosos; terça e sexta: dolorosos; quarta e domingo: gloriosos; quinta: luminosos).
+- O app abre no **Rosário completo** (os 20 mistérios: gozosos, luminosos, dolorosos e gloriosos). As abas Gozosos, Luminosos, Dolorosos e Gloriosos mostram só um grupo (terço); a contagem é a mesma nos dois modos. O pontinho vermelho marca o grupo do dia (seg/sáb gozosos, ter/sex dolorosos, qua/dom gloriosos, qui luminosos).
 
 ## Publicar (GitHub Pages)
 
@@ -22,7 +22,7 @@ Abra o site no navegador:
 
 ## Atualizar
 
-Depois de mudar qualquer arquivo, aumente a versão em `sw.js` (`rosarium-v1` → `v2`) para o app instalado baixar a atualização.
+Depois de mudar qualquer arquivo, aumente a versão em `sw.js` (`rosarium-v2` → `v3`) para o app instalado baixar a atualização.
 
 ## Estrutura
 

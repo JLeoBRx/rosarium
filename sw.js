@@ -1,6 +1,6 @@
 // Ao mudar qualquer arquivo do site, aumente a versão abaixo
 // para que o aplicativo instalado baixe a atualização.
-const VERSAO = "rosarium-v1";
+const VERSAO = "rosarium-v2";
 
 const ARQUIVOS = [
   "./",
