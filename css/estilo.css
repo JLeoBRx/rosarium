@@ -1,0 +1,357 @@
+:root {
+  --fundo: #14110f;
+  --fundo-2: #1d1916;
+  --linha: #2e2823;
+  --texto: #ece6dc;
+  --suave: #8f857a;
+  --latim: #e8c15a;      /* amarelo */
+  --pronuncia: #e0574a;  /* vermelho */
+  --tam: 1.15rem;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--serif);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+button { font-family: inherit; }
+
+/* ---------- topo ---------- */
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: calc(.7rem + env(safe-area-inset-top)) 1.25rem 0;
+  background: rgba(20, 17, 15, .94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--linha);
+}
+.topo-linha { display: flex; align-items: center; gap: .75rem; }
+.marca {
+  flex: 1;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: normal;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--latim);
+}
+.fonte { display: flex; gap: .35rem; }
+.fonte button {
+  background: none;
+  border: 1px solid var(--linha);
+  color: var(--suave);
+  font-size: .8rem;
+  border-radius: 6px;
+  padding: .3rem .55rem;
+  cursor: pointer;
+}
+.fonte button:active { background: var(--fundo-2); }
+#modo { min-width: 4.2rem; }
+#modo.ativo { color: var(--latim); border-color: var(--latim); }
+
+/* abas dos quatro grupos de mistérios */
+.conjuntos { display: flex; gap: .3rem; margin: .65rem -.25rem 0; }
+.conjuntos button {
+  position: relative;
+  flex: 1;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--suave);
+  font-size: .8rem;
+  letter-spacing: .04em;
+  padding: .5rem .2rem .6rem;
+  cursor: pointer;
+}
+.conjuntos button[aria-selected="true"] { color: var(--latim); border-bottom-color: var(--latim); }
+.hoje {
+  position: absolute;
+  top: .35rem;
+  right: .25rem;
+  width: .38rem;
+  height: .38rem;
+  border-radius: 50%;
+  background: var(--pronuncia);
+}
+
+/* ---------- conteúdo ---------- */
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 3rem;
+  font-size: var(--tam);
+}
+
+.secao {
+  margin: 2.2rem 0 .9rem;
+  font-weight: normal;
+  font-size: 1.05em;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.secao span {
+  display: block;
+  margin-top: .2rem;
+  color: var(--latim);
+  font-style: italic;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: .85em;
+}
+.bloco, .misterio { scroll-margin-top: 7.5rem; }
+.bloco .secao { margin-top: .6rem; }
+
+/* cada mistério */
+.misterio { margin-top: 2.4rem; padding-top: 1.4rem; border-top: 1px solid var(--linha); }
+.misterio .secao.ordem {
+  margin: 0;
+  font-size: .85em;
+  color: var(--pronuncia);
+}
+.misterio .titulo { margin: .3rem 0 1rem; font-size: 1.2em; line-height: 1.3; }
+
+/* imagem inteira na tela, sem precisar de zoom */
+.arte { margin: 0 0 1.2rem; }
+.arte img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 72vh;
+  max-height: 72dvh;
+  object-fit: contain;
+  background: #0d0b0a;
+  border-radius: 6px;
+}
+.arte figcaption {
+  margin-top: .5rem;
+  color: var(--suave);
+  font-size: .78em;
+  text-align: center;
+  line-height: 1.4;
+}
+.arte figcaption b { font-weight: normal; color: var(--texto); font-style: italic; }
+
+/* ---------- orações que se expandem ---------- */
+.mostra { margin: 0 0 .55rem; }
+.mostra summary {
+  display: flex;
+  align-items: baseline;
+  gap: .4rem;
+  cursor: pointer;
+  list-style: none;
+  padding: .55rem .2rem;
+  border-bottom: 1px dashed var(--linha);
+  font-size: .95em;
+}
+.mostra summary::-webkit-details-marker { display: none; }
+.mostra summary::before { content: "▸"; color: var(--latim); width: 1em; flex: none; }
+.mostra[open] summary::before { content: "▾"; }
+.mostra[open] summary { color: var(--latim); border-bottom-color: var(--latim); }
+.vezes { color: var(--latim); font-size: .85em; }
+.mostra-corpo {
+  margin: .9rem 0 .8rem;
+  padding: .2rem 0 .1rem .9rem;
+  border-left: 2px solid var(--linha);
+}
+
+.verso { margin: 0 0 1.4rem; }
+.verso p { margin: 0; line-height: 1.45; }
+.verso .pt { color: var(--texto); }
+.verso .la { color: var(--latim); font-style: italic; margin-top: .15rem; }
+.verso .pr { color: var(--pronuncia); font-size: .92em; margin-top: .1rem; letter-spacing: .01em; }
+
+/* R forte (vibrante) na pronúncia */
+.rf { font-weight: 700; text-decoration: underline; text-underline-offset: .18em; color: #ff6b5e; }
+
+/* ligadura entre palavras ditas juntas */
+.liga {
+  display: inline-block;
+  width: .55em;
+  text-align: center;
+  opacity: .85;
+  transform: translateY(.18em);
+}
+
+.nota { margin: -.3rem 0 .8rem; color: var(--suave); font-style: italic; font-size: .8em; }
+
+/* ---------- contador ---------- */
+.contador {
+  margin: .6rem 0 1.1rem;
+  padding: .9rem .9rem 1rem;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--fundo-2);
+}
+.contas {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: .55rem;
+  margin-bottom: .9rem;
+}
+.contador[data-alvo="3"] .contas {
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 15rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+.conta-n {
+  aspect-ratio: 1;
+  max-height: 3.2rem;
+  width: 100%;
+  border-radius: 50%;
+  border: 1.5px solid var(--linha);
+  background: none;
+  color: var(--suave);
+  font-size: .9rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.conta-n.cheia {
+  background: var(--latim);
+  border-color: var(--latim);
+  color: #14110f;
+  font-weight: bold;
+}
+.ctl { display: flex; gap: .6rem; }
+.desfaz {
+  flex: none;
+  width: 3.4rem;
+  border-radius: 10px;
+  border: 1px solid var(--linha);
+  background: none;
+  color: var(--suave);
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+.desfaz:active { background: var(--fundo); }
+.conta {
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "n de" "n rot";
+  align-items: center;
+  column-gap: .9rem;
+  row-gap: 0;
+  text-align: left;
+  padding: .7rem 1.1rem;
+  min-height: 4.4rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--latim);
+  background: rgba(232, 193, 90, .08);
+  color: var(--texto);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.conta:active { background: rgba(232, 193, 90, .22); }
+.conta .n { grid-area: n; font-size: 2.3rem; line-height: 1; color: var(--latim); min-width: 1.3em; text-align: center; }
+.conta .de { grid-area: de; font-size: .8rem; color: var(--suave); letter-spacing: .06em; text-transform: uppercase; align-self: end; }
+.conta .rot { grid-area: rot; font-size: 1.05rem; align-self: start; }
+.contador.completo .conta { border-color: var(--linha); background: none; cursor: default; }
+.contador.completo .conta .n { color: var(--suave); }
+.contador.completo .conta .rot::after { content: " ✓"; color: var(--latim); }
+.proximo {
+  display: block;
+  width: 100%;
+  margin-top: .7rem;
+  padding: .75rem 1rem;
+  border-radius: 10px;
+  border: 0;
+  background: var(--latim);
+  color: #14110f;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.proximo[hidden] { display: none; }
+
+.concluido {
+  margin: 1.2rem 0 0;
+  padding: .9rem 1rem;
+  border-left: 3px solid var(--latim);
+  background: rgba(232, 193, 90, .08);
+  border-radius: 0 8px 8px 0;
+  font-size: .95em;
+}
+.concluido[hidden] { display: none; }
+
+/* ---------- janela (continuar / reiniciar) ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(0, 0, 0, .72);
+}
+.modal[hidden] { display: none; }
+.modal-card {
+  width: 100%;
+  max-width: 24rem;
+  padding: 1.4rem 1.3rem 1.2rem;
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  background: var(--fundo-2);
+}
+.modal-card h2 { margin: 0 0 .6rem; font-weight: normal; font-size: 1.2rem; color: var(--latim); }
+.modal-card p { margin: 0 0 1.2rem; line-height: 1.5; font-size: 1rem; }
+.modal-btns { display: flex; gap: .6rem; }
+.modal-btns button {
+  flex: 1;
+  padding: .8rem .6rem;
+  border-radius: 10px;
+  border: 1px solid var(--linha);
+  background: none;
+  color: var(--texto);
+  font-size: 1rem;
+  cursor: pointer;
+}
+.modal-btns button.primario { background: var(--latim); border-color: var(--latim); color: #14110f; }
+
+/* ---------- rodapé ---------- */
+.rodape {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: .9rem 1rem 1.2rem;
+  border-top: 1px solid var(--linha);
+  font-size: .78rem;
+  color: var(--suave);
+}
+.versao { flex-basis: 100%; text-align: center; opacity: .6; font-size: .9em; }
+.legenda i {
+  display: inline-block;
+  width: .55rem;
+  height: .55rem;
+  border-radius: 50%;
+  margin-right: .4rem;
+}
+.legenda .pt { background: var(--texto); }
+.legenda .la { background: var(--latim); }
+.legenda .pr { background: var(--pronuncia); }
+
+@media (max-width: 430px) {
+  .marca { font-size: .9rem; letter-spacing: .12em; }
+  .fonte { gap: .25rem; }
+  .fonte button { padding: .3rem .45rem; }
+  #modo { min-width: 0; }
+}
